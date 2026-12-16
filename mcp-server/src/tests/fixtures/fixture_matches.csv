@@ -1,0 +1,6 @@
+id,season,city,date,team1,team2,toss_winner,toss_decision,result,winner,win_by_runs,win_by_wickets,player_of_match,venue,eliminator,method,umpire1,umpire2
+1,2023,Mumbai,2023-04-01,Chennai Super Kings,Mumbai Indians,Chennai Super Kings,bat,normal,Chennai Super Kings,20,0,Player A,Wankhede Stadium,N,,Umpire1,Umpire2
+2,2023,Chennai,2023-04-08,Mumbai Indians,Chennai Super Kings,Mumbai Indians,bat,normal,Chennai Super Kings,0,5,Player A,MA Chidambaram Stadium,N,,Umpire1,Umpire2
+3,2023,Mumbai,2023-04-15,Chennai Super Kings,Mumbai Indians,Mumbai Indians,field,normal,Mumbai Indians,15,0,Bowler B,Wankhede Stadium,N,,Umpire1,Umpire2
+4,2023,Chennai,2023-04-22,Mumbai Indians,Chennai Super Kings,Chennai Super Kings,bat,normal,Mumbai Indians,0,3,MI Batsman,MA Chidambaram Stadium,N,,Umpire1,Umpire2
+5,2023,Mumbai,2023-04-29,Chennai Super Kings,Mumbai Indians,Chennai Super Kings,bat,no result,,0,0,,Wankhede Stadium,N,,Umpire1,Umpire2

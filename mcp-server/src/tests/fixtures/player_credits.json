@@ -1,0 +1,4 @@
+[
+  {"player": "Player A", "overseas": false, "role": "bat", "credit_value": 8.0},
+  {"player": "Bowler B", "overseas": false, "role": "bowl", "credit_value": 7.5}
+]
