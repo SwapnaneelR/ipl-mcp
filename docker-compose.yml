@@ -1,0 +1,27 @@
+services:
+  mcp-server:
+    build: ./mcp-server
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./data:/data
+    environment:
+      - PORT=3001
+
+  chat-service:
+    build: ./chat-service
+    ports:
+      - "3002:3002"
+    environment:
+      - PORT=3002
+      - SARVAM_API_KEY=${SARVAM_API_KEY}
+      - MCP_SERVER_URL=http://mcp-server:3001
+    depends_on:
+      - mcp-server
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - chat-service
