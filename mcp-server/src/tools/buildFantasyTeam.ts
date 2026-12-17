@@ -73,8 +73,9 @@ export async function buildFantasyTeam(input: Input): Promise<string> {
     const wk = Number(r.wickets);
     const eco = Number(r.economy);
 
-    const batScore = runs / 50 + ba / 10 + sr / 20;
-    const bowlScore = wk * 5 + (eco < 8 && eco > 0 ? (8 - eco) * 2 : 0);
+    // Scaled so top batsman (~900 runs, avg 55, SR 155) ≈ top bowler (~25 wk, eco 7)
+    const batScore = runs / 15 + ba / 3 + sr / 10;
+    const bowlScore = wk * 2 + (eco < 8 && eco > 0 ? (8 - eco) * 3 : 0);
 
     return {
       name: String(r.player),
@@ -96,16 +97,47 @@ export async function buildFantasyTeam(input: Input): Promise<string> {
   let totalCredits = 0;
   let overseasCount = 0;
   let bowlerCount = 0;
+  let wkCount = 0;
+  const avgCredit = budget / squad_size;
 
+  // Two-pass: first fill with best players respecting constraints,
+  // reserving enough budget for remaining spots
   for (const p of scored) {
     if (team.length >= squad_size) break;
-    if (totalCredits + p.credits > budget) continue;
+    const remaining = squad_size - team.length;
+    // Reserve at least 7 credits per unfilled slot to avoid getting stuck
+    const reserveBuffer = (remaining - 1) * 7;
+    if (totalCredits + p.credits + reserveBuffer > budget) continue;
     if (p.overseas && overseasCount >= max_overseas) continue;
+    // Cap bowlers at squad_size - 2 to leave room for batsmen/wk
+    if ((p.role === 'bowl') && bowlerCount >= squad_size - 3) continue;
+    // At most 2 wicketkeepers
+    if (p.role === 'wk' && wkCount >= 2) continue;
 
     team.push(p);
     totalCredits += p.credits;
     if (p.overseas) overseasCount++;
     if (p.role === 'bowl' || p.role === 'all') bowlerCount++;
+    if (p.role === 'wk') wkCount++;
+  }
+
+  // Fill remaining slots with cheapest eligible players if team is short
+  if (team.length < squad_size) {
+    const selectedNames = new Set(team.map((p) => p.name));
+    const byCredit = [...scored].sort((a, b) => a.credits - b.credits);
+    for (const p of byCredit) {
+      if (team.length >= squad_size) break;
+      if (selectedNames.has(p.name)) continue;
+      if (totalCredits + p.credits > budget) continue;
+      if (p.overseas && overseasCount >= max_overseas) continue;
+      if (p.role === 'wk' && wkCount >= 2) continue;
+      team.push(p);
+      selectedNames.add(p.name);
+      totalCredits += p.credits;
+      if (p.overseas) overseasCount++;
+      if (p.role === 'bowl' || p.role === 'all') bowlerCount++;
+      if (p.role === 'wk') wkCount++;
+    }
   }
 
   const constraintsMet = {

@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useRef } from 'react'
 import ChatWindow from './components/ChatWindow'
 
 export interface Message {
@@ -10,10 +10,12 @@ export default function App() {
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
+  const inFlightRef = useRef(false)
 
   const sendMessage = useCallback(async () => {
     const text = input.trim()
-    if (!text || loading) return
+    if (!text || inFlightRef.current) return
+    inFlightRef.current = true
 
     const userMsg: Message = { role: 'user', content: text }
     const nextMessages = [...messages, userMsg]
@@ -42,8 +44,9 @@ export default function App() {
       setMessages(prev => [...prev, errorMsg])
     } finally {
       setLoading(false)
+      inFlightRef.current = false
     }
-  }, [input, loading, messages])
+  }, [input, messages])
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {

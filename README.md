@@ -33,22 +33,39 @@ First startup loads CSVs and builds derived tables (~5 seconds). Subsequent star
 
 ---
 
-## Three Example Questions
+## Example Questions
 
-### 1. Player lookup
+Questions that work well require joining `deliveries` (180k rows) with `matches` and aggregating across players, teams, or seasons.
+
+### Cross-table aggregation
 > "How many runs did Virat Kohli score in IPL 2016, and what was his strike rate?"
 
-Expected: ~973 runs, SR ~152, batting avg ~81
+> "Who took the most wickets in IPL 2023 and what was their economy rate?"
 
-### 2. Fantasy team builder
-> "Build me a fantasy team for IPL 2023 — budget 90 credits, max 4 overseas players, pick 11 with best batting average this season, include at least 2 bowlers with economy under 7.5"
+> "Which team scored the highest average first-innings total across all seasons?"
 
-Expected: 11-player squad, total credits ≤ 90, ≤ 4 overseas, ≥ 2 bowlers, all constraints listed as met
+### Multi-season trends
+> "Show Rohit Sharma's batting average season by season from 2013 to 2023."
 
-### 3. Can't answer (future data)
+> "How has CSK's win rate changed across seasons from 2008 to 2024?"
+
+### Head-to-head
+> "Compare CSK vs MI head-to-head — wins, average margin, and who bats better first?"
+
+### Leaderboard
+> "Who are the top 5 run-scorers of all time in the IPL?"
+
+> "Which bowler has taken the most wickets across all seasons combined?"
+
+### Constraint-based selection
+> "Build me a fantasy team for IPL 2023 — budget 90 credits, max 4 overseas, pick 11 with at least 2 bowlers"
+
+Expected: 11-player squad, total credits ≤ 90, ≤ 4 overseas, ≥ 2 bowlers, all constraints met
+
+### Can't answer
 > "Who will win IPL 2025?"
 
-Expected: graceful response explaining the dataset ends at 2024 and future results cannot be predicted
+Expected: graceful refusal — dataset ends at 2024, no future predictions possible
 
 ---
 
