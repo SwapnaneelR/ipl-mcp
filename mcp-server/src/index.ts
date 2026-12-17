@@ -48,11 +48,11 @@ const TOOLS = [
   {
     name: 'get_top_performers',
     description:
-      'Get ranked leaderboard of top batsmen or bowlers for a given IPL season.',
+      'Get ranked leaderboard of top batsmen or bowlers. Optionally filter by season; omit season for all-time rankings.',
     inputSchema: {
       type: 'object' as const,
       properties: {
-        season: { type: 'number', description: 'IPL season year' },
+        season: { type: 'number', description: 'IPL season year (optional — omit for all-time rankings)' },
         role: {
           type: 'string',
           enum: ['bat', 'bowl'],
@@ -68,7 +68,7 @@ const TOOLS = [
           description: 'Number of players to return (default 10, max 50)',
         },
       },
-      required: ['season', 'role', 'metric'],
+      required: ['role', 'metric'],
     },
   },
   {
@@ -152,7 +152,7 @@ function createMcpServer(): Server {
           break;
         case 'get_top_performers':
           result = await getTopPerformers(
-            a as { season: number; role: 'bat' | 'bowl'; metric: string; limit?: number }
+            a as { season?: number; role: 'bat' | 'bowl'; metric: string; limit?: number }
           );
           break;
         case 'compare_teams':

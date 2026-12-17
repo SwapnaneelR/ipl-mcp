@@ -37,22 +37,23 @@ First startup loads CSVs and builds derived tables (~5 seconds). Subsequent star
 
 Questions that work well require joining `deliveries` (180k rows) with `matches` and aggregating across players, teams, or seasons.
 
-### Cross-table aggregation
+### Single-season lookup
 > "How many runs did Virat Kohli score in IPL 2016, and what was his strike rate?"
 
 > "Who took the most wickets in IPL 2023 and what was their economy rate?"
 
-> "Which team scored the highest average first-innings total across all seasons?"
+### Team stats
+> "What is Chennai Super Kings' all-time win rate and average first-innings score?"
 
-### Multi-season trends
-> "Show Rohit Sharma's batting average season by season from 2013 to 2023."
+> "How has CSK's win rate changed season by season?"
 
-> "How has CSK's win rate changed across seasons from 2008 to 2024?"
+### Multi-season player trends
+> "Show Rohit Sharma's batting average season by season."
 
 ### Head-to-head
-> "Compare CSK vs MI head-to-head — wins, average margin, and who bats better first?"
+> "Compare CSK vs MI head-to-head — wins and who scores more batting first?"
 
-### Leaderboard
+### All-time leaderboard
 > "Who are the top 5 run-scorers of all time in the IPL?"
 
 > "Which bowler has taken the most wickets across all seasons combined?"

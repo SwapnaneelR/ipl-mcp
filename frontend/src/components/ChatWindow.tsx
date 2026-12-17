@@ -29,8 +29,8 @@ export default function ChatWindow({ messages, loading }: Props) {
               "Build me a fantasy team for 2023 — budget 90 credits, max 4 overseas"
             </div>
             <div className="neo-hint">
-              <span className="neo-hint-label">Head-to-head</span>
-              "Compare CSK vs MI across all seasons"
+              <span className="neo-hint-label">Leaderboard</span>
+              "Who are the top 5 run-scorers of all time in the IPL?"
             </div>
           </div>
         </div>
