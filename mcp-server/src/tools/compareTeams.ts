@@ -18,7 +18,7 @@ export async function compareTeams(input: Input): Promise<string> {
     (m.team1 ILIKE '%${t1}%' AND m.team2 ILIKE '%${t2}%')
     OR (m.team1 ILIKE '%${t2}%' AND m.team2 ILIKE '%${t1}%')
   )`;
-  const seasonFilter = season ? `AND season = ${season}` : '';
+  const seasonFilter = season ? `AND season_year = ${season}` : '';
 
   const [headToHead, scores] = await Promise.all([
     query(`
@@ -39,7 +39,7 @@ export async function compareTeams(input: Input): Promise<string> {
         JOIN matches m ON d.match_id = m.id
         WHERE ${deliveriesCondition}
           AND (d.batting_team ILIKE '%${t1}%' OR d.batting_team ILIKE '%${t2}%')
-          ${season ? `AND m.season = ${season}` : ''}
+          ${season ? `AND m.season_year = ${season}` : ''}
         GROUP BY d.match_id, d.batting_team
       ) d
       GROUP BY d.batting_team

@@ -38,12 +38,36 @@ async function tableExists(name: string): Promise<boolean> {
   return rows.length > 0;
 }
 
+const SEASON_YEAR_EXPR = `CAST(
+    CASE WHEN CAST(season AS VARCHAR) LIKE '%/%'
+      THEN '20' || RIGHT(CAST(season AS VARCHAR), 2)
+      ELSE CAST(season AS VARCHAR)
+    END AS INTEGER
+  )`;
+
 export async function initDb(): Promise<void> {
   const instance = await DuckDBInstance.create(DB_PATH);
   conn = await instance.connect();
 
+  // If matches exists but lacks season_year, drop all tables for a clean rebuild
+  if (await tableExists('matches')) {
+    const hasSY = await query(
+      `SELECT column_name FROM information_schema.columns WHERE table_name = 'matches' AND column_name = 'season_year'`
+    );
+    if (hasSY.length === 0) {
+      console.log('Migrating schema: dropping and rebuilding all tables');
+      for (const t of ['batting_stats', 'bowling_stats', 'player_credits', 'deliveries', 'matches']) {
+        await conn.run(`DROP TABLE IF EXISTS ${t}`);
+      }
+    }
+  }
+
   if (!(await tableExists('matches'))) {
-    await conn.run(`CREATE TABLE matches AS SELECT * FROM read_csv_auto('${MATCHES_CSV}')`);
+    await conn.run(`
+      CREATE TABLE matches AS
+      SELECT *, ${SEASON_YEAR_EXPR} AS season_year
+      FROM read_csv_auto('${MATCHES_CSV}')
+    `);
     console.log('Loaded matches table');
   }
 
@@ -56,21 +80,21 @@ export async function initDb(): Promise<void> {
     await conn.run(`
       CREATE TABLE batting_stats AS
       SELECT
-        d.batsman AS player,
-        m.season,
+        d.batter AS player,
+        m.season_year AS season,
         d.batting_team AS team,
         COUNT(*) AS balls_faced,
         SUM(d.batsman_runs) AS runs,
         SUM(CASE WHEN d.batsman_runs = 4 THEN 1 ELSE 0 END) AS fours,
         SUM(CASE WHEN d.batsman_runs = 6 THEN 1 ELSE 0 END) AS sixes,
         COUNT(DISTINCT d.match_id) AS matches_played,
-        COUNT(CASE WHEN d.player_dismissed = d.batsman AND d.player_dismissed != '' THEN 1 END) AS dismissals,
+        SUM(d.is_wicket) AS dismissals,
         ROUND(SUM(d.batsman_runs) * 100.0 / NULLIF(COUNT(*), 0), 2) AS strike_rate,
-        ROUND(SUM(d.batsman_runs) * 1.0 / NULLIF(COUNT(CASE WHEN d.player_dismissed = d.batsman AND d.player_dismissed != '' THEN 1 END), 0), 2) AS batting_avg
+        ROUND(SUM(d.batsman_runs) * 1.0 / NULLIF(SUM(d.is_wicket), 0), 2) AS batting_avg
       FROM deliveries d
       JOIN matches m ON d.match_id = m.id
-      WHERE TRY_CAST(d.is_super_over AS INTEGER) = 0
-      GROUP BY d.batsman, m.season, d.batting_team
+      WHERE m.super_over = 'N'
+      GROUP BY d.batter, m.season_year, d.batting_team
     `);
     console.log('Built batting_stats table');
   }
@@ -80,17 +104,21 @@ export async function initDb(): Promise<void> {
       CREATE TABLE bowling_stats AS
       SELECT
         d.bowler AS player,
-        m.season,
+        m.season_year AS season,
         d.bowling_team AS team,
         COUNT(DISTINCT d.match_id) AS matches_played,
-        FLOOR(COUNT(CASE WHEN d.wide_runs = 0 AND d.noball_runs = 0 THEN 1 END) / 6.0) AS overs,
-        SUM(d.total_runs - d.wide_runs - d.noball_runs) AS runs_conceded,
-        COUNT(CASE WHEN d.player_dismissed IS NOT NULL AND d.player_dismissed != '' AND d.dismissal_kind NOT IN ('run out', 'retired hurt', 'obstructing the field') AND d.dismissal_kind != '' THEN 1 END) AS wickets,
-        ROUND((SUM(d.total_runs - d.wide_runs - d.noball_runs) * 6.0) / NULLIF(COUNT(CASE WHEN d.wide_runs = 0 AND d.noball_runs = 0 THEN 1 END), 0), 2) AS economy
+        FLOOR(COUNT(CASE WHEN d.extras_type NOT IN ('wides', 'noballs') THEN 1 END) / 6.0) AS overs,
+        SUM(d.batsman_runs + CASE WHEN d.extras_type IN ('wides', 'noballs') THEN d.extra_runs ELSE 0 END) AS runs_conceded,
+        COUNT(CASE WHEN d.is_wicket = 1 AND d.dismissal_kind NOT IN ('run out', 'retired hurt', 'obstructing the field') AND d.dismissal_kind != 'NA' AND d.dismissal_kind != '' THEN 1 END) AS wickets,
+        ROUND(
+          (SUM(d.batsman_runs + CASE WHEN d.extras_type IN ('wides', 'noballs') THEN d.extra_runs ELSE 0 END) * 6.0)
+          / NULLIF(COUNT(CASE WHEN d.extras_type NOT IN ('wides', 'noballs') THEN 1 END), 0),
+          2
+        ) AS economy
       FROM deliveries d
       JOIN matches m ON d.match_id = m.id
-      WHERE TRY_CAST(d.is_super_over AS INTEGER) = 0
-      GROUP BY d.bowler, m.season, d.bowling_team
+      WHERE m.super_over = 'N'
+      GROUP BY d.bowler, m.season_year, d.bowling_team
     `);
     console.log('Built bowling_stats table');
   }

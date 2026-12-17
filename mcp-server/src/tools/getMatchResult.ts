@@ -13,10 +13,10 @@ export async function getMatchResult(input: Input): Promise<string> {
   const t2 = team2.replace(/'/g, "''");
 
   const rows = await query(`
-    SELECT id, date, venue, winner, win_by_runs, win_by_wickets,
-           player_of_match, result, method
+    SELECT id, date, venue, winner, result_margin, result,
+           player_of_match, method
     FROM matches
-    WHERE season = ${season}
+    WHERE season_year = ${season}
       AND (
         (team1 ILIKE '%${t1}%' AND team2 ILIKE '%${t2}%')
         OR (team1 ILIKE '%${t2}%' AND team2 ILIKE '%${t1}%')
@@ -33,22 +33,20 @@ export async function getMatchResult(input: Input): Promise<string> {
   const idx = match_number ? Math.max(0, match_number - 1) : 0;
   const target = rows[idx] ?? rows[0];
 
+  const margin = Number(target.result_margin ?? 0);
+  const resultType = String(target.result ?? '');
+
   return JSON.stringify({
     matches_found: rows.length,
     result: {
       date: target.date,
       venue: target.venue,
       winner: target.winner,
-      win_by_runs:
-        target.win_by_runs && Number(target.win_by_runs) > 0
-          ? Number(target.win_by_runs)
-          : null,
-      win_by_wickets:
-        target.win_by_wickets && Number(target.win_by_wickets) > 0
-          ? Number(target.win_by_wickets)
-          : null,
+      win_by_runs: resultType === 'runs' && margin > 0 ? margin : null,
+      win_by_wickets: resultType === 'wickets' && margin > 0 ? margin : null,
+      result_margin: margin > 0 ? margin : null,
+      result_type: resultType,
       player_of_match: target.player_of_match,
-      result: target.result,
       method: target.method ?? null,
     },
     all_matches:

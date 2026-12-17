@@ -16,6 +16,7 @@ services:
       - PORT=3002
       - SARVAM_API_KEY=${SARVAM_API_KEY}
       - MCP_SERVER_URL=http://mcp-server:3001
+      - MODEL=sarvam-105b
     depends_on:
       - mcp-server
 

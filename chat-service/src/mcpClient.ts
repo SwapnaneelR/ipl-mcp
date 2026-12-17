@@ -8,7 +8,7 @@ interface OpenAITool {
   function: {
     name: string;
     description: string;
-    parameters: object;
+    parameters: Record<string, unknown>;
   };
 }
 
@@ -26,7 +26,7 @@ async function attemptConnect(): Promise<void> {
     function: {
       name: t.name,
       description: t.description ?? '',
-      parameters: (t.inputSchema ?? {}) as object,
+      parameters: (t.inputSchema ?? {}) as Record<string, unknown>,
     },
   }));
 

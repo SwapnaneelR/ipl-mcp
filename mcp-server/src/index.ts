@@ -128,9 +128,7 @@ const TOOLS = [
   },
 ];
 
-async function main() {
-  await initDb();
-
+function createMcpServer(): Server {
   const server = new Server(
     { name: 'ipl-mcp-server', version: '1.0.0' },
     { capabilities: { tools: {} } }
@@ -195,12 +193,19 @@ async function main() {
     }
   });
 
+  return server;
+}
+
+async function main() {
+  await initDb();
+
   const app = express();
   app.use(express.json());
 
   const transports = new Map<string, SSEServerTransport>();
 
   app.get('/sse', async (req, res) => {
+    const server = createMcpServer();
     const transport = new SSEServerTransport('/messages', res);
     transports.set(transport.sessionId, transport);
     res.on('close', () => {
@@ -216,7 +221,7 @@ async function main() {
       res.status(400).json({ error: 'Session not found' });
       return;
     }
-    await transport.handlePostMessage(req, res);
+    await transport.handlePostMessage(req, res, req.body);
   });
 
   app.get('/health', (_req, res) => {

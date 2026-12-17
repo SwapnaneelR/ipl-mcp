@@ -8,7 +8,7 @@ interface Input {
 export async function getTeamStats(input: Input): Promise<string> {
   const { team_name, season } = input;
   const name = team_name.replace(/'/g, "''");
-  const seasonFilter = season ? `AND season = ${season}` : '';
+  const seasonFilter = season ? `AND season_year = ${season}` : '';
 
   const [matchRows, scoreRows] = await Promise.all([
     query(`
@@ -28,7 +28,7 @@ export async function getTeamStats(input: Input): Promise<string> {
         JOIN matches m ON d.match_id = m.id
         WHERE d.inning = 1
           AND d.batting_team ILIKE '%${name}%'
-          ${season ? `AND m.season = ${season}` : ''}
+          ${season ? `AND m.season_year = ${season}` : ''}
         GROUP BY d.match_id
       ) sub
     `),

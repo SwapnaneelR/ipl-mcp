@@ -1,4 +1,5 @@
 import OpenAI from 'openai';
+import type { ChatCompletionTool } from 'openai/resources/chat/completions.js';
 import { getToolDefinitions, callTool } from './mcpClient.js';
 
 const openai = new OpenAI({
@@ -12,7 +13,7 @@ const MAX_ROUNDS = 5;
 export type Message = OpenAI.Chat.ChatCompletionMessageParam;
 
 export async function runAgent(messages: Message[]): Promise<string> {
-  const tools = getToolDefinitions();
+  const tools = getToolDefinitions() as unknown as ChatCompletionTool[];
   const history: Message[] = [...messages];
 
   for (let round = 0; round < MAX_ROUNDS; round++) {
