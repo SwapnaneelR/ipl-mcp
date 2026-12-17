@@ -1,6 +1,6 @@
 # IPL Chat Analytics
 
-Chat with 17 seasons of IPL data (2008–2024). Ask questions in natural language; the app queries ball-by-ball stats via MCP tools and answers using DeepSeek V4.1 Flash through the Sarvam Token Factory.
+Chat with 17 seasons of IPL data (2008–2024). Ask questions in natural language; the app queries ball-by-ball stats via MCP tools and answers using DeepSeek V4.1 Flash through the Sarvam Token Factory. See [design decisions](docs/design-decisions.md) for architecture rationale.
 
 **Who it's for**: IPL analysts and fantasy cricket players who want fast answers without writing SQL.
 
@@ -35,38 +35,53 @@ First startup loads CSVs and builds derived tables (~5 seconds). Subsequent star
 
 ## Example Questions
 
-Questions that work well require joining `deliveries` (180k rows) with `matches` and aggregating across players, teams, or seasons.
+### 1. Multi-season player stats
+> "How many runs did Virat Kohli score from 2016 to 2019, season by season?"
 
-### Single-season lookup
-> "How many runs did Virat Kohli score in IPL 2016, and what was his strike rate?"
+**Expected answer:**
 
-> "Who took the most wickets in IPL 2023 and what was their economy rate?"
+| Season | Runs |
+|--------|------|
+| 2016 | 973 |
+| 2017 | 308 |
+| 2018 | 530 |
+| 2019 | 464 |
+| **Total** | **2275** |
 
-### Team stats
-> "What is Chennai Super Kings' all-time win rate and average first-innings score?"
+---
 
-> "How has CSK's win rate changed season by season?"
-
-### Multi-season player trends
-> "Show Rohit Sharma's batting average season by season."
-
-### Head-to-head
-> "Compare CSK vs MI head-to-head — wins and who scores more batting first?"
-
-### All-time leaderboard
+### 2. All-time leaderboard
 > "Who are the top 5 run-scorers of all time in the IPL?"
 
-> "Which bowler has taken the most wickets across all seasons combined?"
+**Expected answer:**
 
-### Constraint-based selection
-> "Build me a fantasy team for IPL 2023 — budget 90 credits, max 4 overseas, pick 11 with at least 2 bowlers"
+| Rank | Player | Total Runs |
+|------|--------|-----------|
+| 1 | V Kohli | 8,014 |
+| 2 | S Dhawan | 6,769 |
+| 3 | RG Sharma | 6,630 |
+| 4 | DA Warner | 6,567 |
+| 5 | SK Raina | 5,536 |
 
-Expected: 11-player squad, total credits ≤ 90, ≤ 4 overseas, ≥ 2 bowlers, all constraints met
+---
 
-### Can't answer
+### 3. Head-to-head record
+> "How many times have CSK and MI played each other, and who has more wins?"
+
+**Expected answer:**
+
+| Team | Wins |
+|------|------|
+| Mumbai Indians | 14 |
+| Chennai Super Kings | 11 |
+| **Total matches** | **25** |
+
+---
+
+### 4. Out-of-scope (graceful refusal)
 > "Who will win IPL 2025?"
 
-Expected: graceful refusal — dataset ends at 2024, no future predictions possible
+**Expected answer:** App explains the dataset covers 2008–2024 only and cannot predict future outcomes.
 
 ---
 
@@ -98,7 +113,7 @@ Browser (React/Vite :3000)
                                          └─ player_credits (50 players)
 ```
 
-See `docs/design-decisions.md` for rationale behind DuckDB, SSE transport, greedy knapsack, and what was deliberately omitted.
+See [docs/design-decisions.md](docs/design-decisions.md) for rationale behind DuckDB, SSE transport, greedy knapsack, and what was deliberately omitted.
 
 ---
 
